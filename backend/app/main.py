@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.v1.router import api_router
 from backend.app.core.config import settings
+from backend.app.core.database import close_database_connections
 
 # Setup logging
 logging.basicConfig(
@@ -20,6 +21,7 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing %s v%s in %s mode...", settings.PROJECT_NAME, settings.VERSION, settings.ENVIRONMENT)
     yield
     logger.info("Shutting down %s...", settings.PROJECT_NAME)
+    await close_database_connections()
 
 
 app = FastAPI(
