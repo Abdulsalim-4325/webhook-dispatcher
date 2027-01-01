@@ -82,21 +82,19 @@ class Settings(BaseSettings):
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
-    def assemble_async_db_url(cls, v: Any) -> str:
-        """
-        Validates and rewrites database connection strings.
-        Cloud providers (Neon, Supabase, Render) provide 'postgres://' or 'postgresql://'.
-        SQLAlchemy requires 'postgresql+asyncpg://' for asynchronous operations.
-        """
+    def assemble_async_db_url(cls, v: str) -> str:
         if not isinstance(v, str):
-            raise ValueError(f"Invalid DATABASE_URL type: expected str, got {type(v)}")
-
+            return v
         url = v.strip()
         if url.startswith("postgres://"):
             url = url.replace("postgres://", "postgresql+asyncpg://", 1)
-        elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
+        elif url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
-
+        # asyncpg rejects libpq-only query params like sslmode and channel_binding
+        url = url.replace("sslmode=require", "ssl=require")
+        url = url.replace("&channel_binding=require", "").replace("channel_binding=require&", "")
+        if url.endswith("?channel_binding=require"):
+            url = url[: -len("?channel_binding=require")]
         return url
 
     @property
