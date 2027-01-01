@@ -1,4 +1,3 @@
-import pytest
 from backend.app.core.config import Settings, parse_cors_origins
 
 
@@ -28,7 +27,7 @@ def test_database_url_converts_postgres_scheme():
     url = "postgres://user:pass@ep-xyz.neon.tech/neondb?sslmode=require"
     converted = Settings.assemble_async_db_url(url)
     assert converted.startswith("postgresql+asyncpg://")
-    assert "user:pass@ep-xyz.neon.tech/neondb?sslmode=require" in converted
+    assert "user:pass@ep-xyz.neon.tech/neondb?ssl=require" in converted
 
 
 def test_database_url_converts_postgresql_scheme():

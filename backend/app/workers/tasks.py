@@ -3,8 +3,9 @@ import json
 import logging
 import random
 import time
-from celery import Task
+
 import httpx
+from celery import Task
 
 from backend.app.core.security import SecurityEngine, SSRFSecurityException
 from backend.app.workers.celery_app import celery_app
@@ -14,12 +15,14 @@ logger = logging.getLogger("celery_dispatch_tasks")
 
 class BaseDeliveryTask(Task):
     """Abstract base task providing lifecycle failure hooks for DLQ transition."""
+
     abstract = True
 
     def on_failure(self, exc, task_id, args, kwargs, einfo):
         logger.critical(
             "[DLQ TRANSITION] Task %s exhausted all retry attempts. Routing to Dead-Letter Queue. Error: %s",
-            task_id, exc,
+            task_id,
+            exc,
         )
 
 
@@ -45,12 +48,12 @@ def dispatch_webhook_task(
     Applies SSRF security checks, HMAC signing, strict timeouts,
     and exponential backoff with full jitter on transient failures.
     """
-    payload_bytes = json.dumps(payload, separators=(',', ':')).encode("utf-8")
+    payload_bytes = json.dumps(payload, separators=(",", ":")).encode("utf-8")
     timestamp = int(time.time())
 
     # 1. Socket-Level SSRF Check & DNS Resolution
     try:
-        resolved_ip = SecurityEngine.validate_and_resolve_url(target_url)
+        SecurityEngine.validate_and_resolve_url(target_url)
     except SSRFSecurityException as ssrf_err:
         logger.error("[SECURITY REJECTION] %s. Aborting delivery permanently.", ssrf_err)
         return {"status": "REJECTED_SSRF", "reason": str(ssrf_err)}
@@ -77,7 +80,12 @@ def dispatch_webhook_task(
 
         # Success case: 2xx range
         if 200 <= status_code < 300:
-            logger.info("Webhook %s delivered successfully to %s (HTTP %d)", event_id, target_url, status_code)
+            logger.info(
+                "Webhook %s delivered successfully to %s (HTTP %d)",
+                event_id,
+                target_url,
+                status_code,
+            )
             return {
                 "status": "DELIVERED",
                 "attempt": attempt,
@@ -87,7 +95,9 @@ def dispatch_webhook_task(
 
         # Client error (4xx except 429) -> Permanent failure, do not retry
         if 400 <= status_code < 500 and status_code != 429:
-            logger.warning("Permanent client error HTTP %d received from %s", status_code, target_url)
+            logger.warning(
+                "Permanent client error HTTP %d received from %s", status_code, target_url
+            )
             return {
                 "status": "CLIENT_ERROR_ABORTED",
                 "attempt": attempt,
@@ -104,12 +114,14 @@ def dispatch_webhook_task(
     # Sleep = random(0.5, min(MAX_BACKOFF, BASE * 2 ^ attempt))
     base_backoff = 2.0
     max_backoff = 60.0
-    calculated_backoff = min(max_backoff, base_backoff * (2 ** attempt))
+    calculated_backoff = min(max_backoff, base_backoff * (2**attempt))
     jittered_delay = random.uniform(0.5, calculated_backoff)
 
     logger.warning(
         "[RETRYING] Delivery failed: %s. Attempt: %d/5. Retrying in %.2fs.",
-        error_reason, attempt, jittered_delay,
+        error_reason,
+        attempt,
+        jittered_delay,
     )
 
     try:

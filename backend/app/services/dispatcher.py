@@ -1,5 +1,6 @@
 import logging
 import uuid
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +19,7 @@ class DispatcherService:
     async def fan_out_event(self, event_id: uuid.UUID, event_type: str, payload: dict) -> int:
         stmt = select(Subscription).where(
             Subscription.event_type == event_type,
-            Subscription.is_active == True,
+            Subscription.is_active.is_(True),
         )
         result = await self.db.execute(stmt)
         subscriptions = result.scalars().all()

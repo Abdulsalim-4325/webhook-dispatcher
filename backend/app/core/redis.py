@@ -1,4 +1,5 @@
 from redis.asyncio import ConnectionPool, Redis
+
 from backend.app.core.config import settings
 
 pool = ConnectionPool.from_url(

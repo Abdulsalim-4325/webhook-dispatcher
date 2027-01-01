@@ -1,13 +1,14 @@
+import uuid
 from datetime import datetime
 from typing import Any
-import uuid
+
 from pydantic import BaseModel, Field
 
 
 class EventCreate(BaseModel):
-    event_type: str = Field(..., min_length=2, max_length=100, example="payment.completed")
-    idempotency_key: str = Field(..., min_length=8, max_length=255, example="evt_idemp_9f81a7b")
-    payload: dict[str, Any] = Field(..., example={"order_id": "ord_102", "amount": 4999, "currency": "EUR"})
+    event_type: str = Field(..., min_length=2, max_length=100, examples=["payment.completed"])
+    idempotency_key: str = Field(..., min_length=8, max_length=255, examples=["evt_idemp_12345678"])
+    payload: dict[str, Any] = Field(..., examples=[{"order_id": "ord_123", "amount": 4999}])
 
 
 class EventResponse(BaseModel):

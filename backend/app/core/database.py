@@ -1,6 +1,7 @@
 import asyncio
-from collections.abc import AsyncGenerator
 import logging
+from collections.abc import AsyncGenerator
+
 from sqlalchemy import MetaData, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -60,6 +61,7 @@ AsyncSessionLocal = async_sessionmaker(
 
 class Base(DeclarativeBase):
     """Root Declarative Base for all SQLAlchemy models with strict constraint naming."""
+
     metadata = MetaData(naming_convention=POSTGRES_NAMING_CONVENTION)
 
 

@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from typing import Any
+
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 
 logging.basicConfig(level=logging.INFO)
@@ -57,6 +58,6 @@ async def webhook_flaky(request: Request) -> dict[str, Any]:
     if attempt % 3 != 0:
         logger.warning("Flaky attempt %d: Simulating temporary 503 Unavailable", attempt)
         raise HTTPException(status_code=503, detail=f"Flaky endpoint failed (attempt {attempt})")
-    
+
     logger.info("Flaky attempt %d: Successfully recovered!", attempt)
     return {"status": "recovered", "attempt": attempt}

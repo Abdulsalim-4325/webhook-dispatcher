@@ -1,4 +1,5 @@
 import pytest
+
 from backend.app.core.security import SecurityEngine, SSRFSecurityException
 
 

@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 
 class SSRFSecurityException(Exception):
     """Raised when an outbound URL resolves to a protected, loopback, or private IP address."""
+
     pass
 
 
@@ -15,26 +16,26 @@ class SecurityEngine:
     """Enterprise-grade security controls for outbound HTTP dispatching."""
 
     FORBIDDEN_NETWORKS = [
-        ipaddress.ip_network("0.0.0.0/8"),          # Current network
-        ipaddress.ip_network("10.0.0.0/8"),         # RFC 1918 Private
-        ipaddress.ip_network("100.64.0.0/10"),      # Shared Address Space
-        ipaddress.ip_network("127.0.0.0/8"),        # Loopback
-        ipaddress.ip_network("169.254.0.0/16"),     # Link-Local (Cloud Metadata API!)
-        ipaddress.ip_network("172.16.0.0/12"),      # RFC 1918 Private
-        ipaddress.ip_network("192.0.0.0/24"),       # IETF Protocol Assignments
-        ipaddress.ip_network("192.0.2.0/24"),       # TEST-NET-1
-        ipaddress.ip_network("192.168.0.0/16"),     # RFC 1918 Private
-        ipaddress.ip_network("198.18.0.0/15"),      # Network Interconnect Benchmarking
-        ipaddress.ip_network("198.51.100.0/24"),    # TEST-NET-2
-        ipaddress.ip_network("203.0.113.0/24"),     # TEST-NET-3
-        ipaddress.ip_network("224.0.0.0/4"),        # Multicast
-        ipaddress.ip_network("240.0.0.0/4"),        # Reserved
-        ipaddress.ip_network("255.255.255.255/32"), # Broadcast
+        ipaddress.ip_network("0.0.0.0/8"),  # Current network
+        ipaddress.ip_network("10.0.0.0/8"),  # RFC 1918 Private
+        ipaddress.ip_network("100.64.0.0/10"),  # Shared Address Space
+        ipaddress.ip_network("127.0.0.0/8"),  # Loopback
+        ipaddress.ip_network("169.254.0.0/16"),  # Link-Local (Cloud Metadata API!)
+        ipaddress.ip_network("172.16.0.0/12"),  # RFC 1918 Private
+        ipaddress.ip_network("192.0.0.0/24"),  # IETF Protocol Assignments
+        ipaddress.ip_network("192.0.2.0/24"),  # TEST-NET-1
+        ipaddress.ip_network("192.168.0.0/16"),  # RFC 1918 Private
+        ipaddress.ip_network("198.18.0.0/15"),  # Network Interconnect Benchmarking
+        ipaddress.ip_network("198.51.100.0/24"),  # TEST-NET-2
+        ipaddress.ip_network("203.0.113.0/24"),  # TEST-NET-3
+        ipaddress.ip_network("224.0.0.0/4"),  # Multicast
+        ipaddress.ip_network("240.0.0.0/4"),  # Reserved
+        ipaddress.ip_network("255.255.255.255/32"),  # Broadcast
         # IPv6 blocks
-        ipaddress.ip_network("::/128"),             # Unspecified
-        ipaddress.ip_network("::1/128"),            # Loopback
-        ipaddress.ip_network("fc00::/7"),           # Unique Local Address (ULA)
-        ipaddress.ip_network("fe80::/10"),          # Link-Local Unicast
+        ipaddress.ip_network("::/128"),  # Unspecified
+        ipaddress.ip_network("::1/128"),  # Loopback
+        ipaddress.ip_network("fc00::/7"),  # Unique Local Address (ULA)
+        ipaddress.ip_network("fe80::/10"),  # Link-Local Unicast
     ]
 
     @classmethod
@@ -47,7 +48,9 @@ class SecurityEngine:
         """
         parsed = urlparse(target_url)
         if parsed.scheme not in ("http", "https"):
-            raise SSRFSecurityException(f"Unsupported protocol scheme: '{parsed.scheme}'. Only HTTP/HTTPS allowed.")
+            raise SSRFSecurityException(
+                f"Unsupported protocol scheme: '{parsed.scheme}'. Only HTTP/HTTPS allowed."
+            )
 
         hostname = parsed.hostname
         if not hostname:
@@ -58,10 +61,12 @@ class SecurityEngine:
         try:
             addr_info = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
         except socket.gaierror as err:
-            raise SSRFSecurityException(f"DNS resolution failure for host '{hostname}': {err}")
+            raise SSRFSecurityException(
+                f"DNS resolution failure for host '{hostname}': {err}"
+            ) from err
 
-        for family, _, _, _, sockaddr in addr_info:
-            raw_ip = sockaddr[0]
+        for _family, _, _, _, sockaddr in addr_info:
+            raw_ip = str(sockaddr[0])
             ip_obj = ipaddress.ip_address(raw_ip)
 
             for forbidden_net in cls.FORBIDDEN_NETWORKS:
@@ -71,7 +76,7 @@ class SecurityEngine:
                     )
 
         # Return the first validated IP address for connection binding
-        return addr_info[0][4][0]
+        return str(addr_info[0][4][0])
 
     @staticmethod
     def generate_hmac_signature(payload_bytes: bytes, secret: str, timestamp: int) -> str:
@@ -80,7 +85,7 @@ class SecurityEngine:
         Prepends the timestamp to payload bytes to invalidate replay attacks:
         signature = HMAC-SHA256(secret, f"t={timestamp}.{payload_bytes}")
         """
-        signed_payload = f"t={timestamp}.".encode("utf-8") + payload_bytes
+        signed_payload = f"t={timestamp}.".encode() + payload_bytes
         mac = hmac.new(
             key=secret.encode("utf-8"),
             msg=signed_payload,
@@ -112,5 +117,7 @@ class SecurityEngine:
         if abs(current_time - timestamp) > tolerance_seconds:
             return False
 
-        expected_signature = SecurityEngine.generate_hmac_signature(payload_bytes, secret, timestamp)
+        expected_signature = SecurityEngine.generate_hmac_signature(
+            payload_bytes, secret, timestamp
+        )
         return hmac.compare_digest(expected_signature, received_signature)

@@ -1,5 +1,6 @@
 import json
 from typing import Annotated, Any
+
 from pydantic import BeforeValidator, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -37,7 +38,9 @@ class Settings(BaseSettings):
     # General Project Metadata
     PROJECT_NAME: str = "Sentinel Webhook & Event Dispatch Engine"
     VERSION: str = "0.1.0"
-    ENVIRONMENT: str = Field(default="development", description="development | testing | production")
+    ENVIRONMENT: str = Field(
+        default="development", description="development | testing | production"
+    )
     LOG_LEVEL: str = Field(default="INFO", description="DEBUG | INFO | WARNING | ERROR | CRITICAL")
 
     # Security & CORS
@@ -61,7 +64,9 @@ class Settings(BaseSettings):
     )
     DB_POOL_SIZE: int = Field(default=10, ge=1, le=50, description="Base connection pool size")
     DB_MAX_OVERFLOW: int = Field(default=20, ge=0, le=100, description="Max overflow connections")
-    DB_POOL_TIMEOUT: float = Field(default=30.0, description="Pool connection acquisition timeout in seconds")
+    DB_POOL_TIMEOUT: float = Field(
+        default=30.0, description="Pool connection acquisition timeout in seconds"
+    )
     DB_POOL_RECYCLE: int = Field(
         default=1800,
         description="Recycle connections after 30 mins to prevent stale dropouts from serverless Postgres (Neon)",
@@ -69,8 +74,12 @@ class Settings(BaseSettings):
     DB_ECHO: bool = Field(default=False, description="Log generated SQL statements")
 
     # Redis & Broker Configuration
-    REDIS_URL: str = Field(default="redis://localhost:6379/0", description="Redis cache and state URL")
-    CELERY_BROKER_URL: str = Field(default="redis://localhost:6379/1", description="Celery message broker URL")
+    REDIS_URL: str = Field(
+        default="redis://localhost:6379/0", description="Redis cache and state URL"
+    )
+    CELERY_BROKER_URL: str = Field(
+        default="redis://localhost:6379/1", description="Celery message broker URL"
+    )
 
     # Outbound Dispatch Resilience Policies
     MAX_DISPATCH_RETRIES: int = Field(default=5, ge=1, le=10)

@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+
 from fastapi import Depends
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession

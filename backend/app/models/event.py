@@ -23,6 +23,4 @@ class Event(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         String(255), nullable=False, unique=True, index=True
     )
     payload: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(50), nullable=False, default="PENDING", index=True
-    )
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default="PENDING", index=True)

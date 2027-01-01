@@ -1,5 +1,6 @@
 import logging
 from typing import Any
+
 from fastapi import APIRouter, Depends, status
 from redis.asyncio import Redis
 from sqlalchemy import text

@@ -24,8 +24,6 @@ class Subscription(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     target_url: Mapped[str] = mapped_column(String(1024), nullable=False)
     secret_key: Mapped[str] = mapped_column(String(255), nullable=False)
     event_type: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    is_active: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True, index=True
-    )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
     max_retries: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     timeout_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=5)

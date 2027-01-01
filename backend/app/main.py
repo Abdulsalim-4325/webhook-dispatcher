@@ -1,5 +1,6 @@
-from contextlib import asynccontextmanager
 import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,7 +19,12 @@ logger = logging.getLogger("sentinel_core")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifecycle events for initializing connection pools and graceful teardown."""
-    logger.info("Initializing %s v%s in %s mode...", settings.PROJECT_NAME, settings.VERSION, settings.ENVIRONMENT)
+    logger.info(
+        "Initializing %s v%s in %s mode...",
+        settings.PROJECT_NAME,
+        settings.VERSION,
+        settings.ENVIRONMENT,
+    )
     yield
     logger.info("Shutting down %s...", settings.PROJECT_NAME)
     await close_database_connections()

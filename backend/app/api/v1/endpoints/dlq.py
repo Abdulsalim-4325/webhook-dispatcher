@@ -1,4 +1,5 @@
 import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +23,7 @@ async def list_dlq_messages(
     """Retrieve dead-lettered payloads that exhausted retries."""
     stmt = (
         select(DeadLetterQueue)
-        .where(DeadLetterQueue.is_replayed == False)
+        .where(DeadLetterQueue.is_replayed.is_(False))
         .order_by(DeadLetterQueue.created_at.desc())
         .offset(skip)
         .limit(limit)

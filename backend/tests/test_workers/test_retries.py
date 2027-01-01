@@ -7,7 +7,7 @@ def test_exponential_backoff_jitter_bounds():
     max_backoff = 60.0
 
     for attempt in range(1, 6):
-        calculated_backoff = min(max_backoff, base_backoff * (2 ** attempt))
+        calculated_backoff = min(max_backoff, base_backoff * (2**attempt))
         # Ensure calculated ceiling doubles exponentially up to max_backoff
         if attempt == 1:
             assert calculated_backoff == 4.0
